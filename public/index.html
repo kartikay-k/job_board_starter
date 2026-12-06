@@ -1,23 +1,337 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Job board</title>
+    <meta name="theme-color" content="#f7f4ee" />
+    <title>First Light — Early career work, thoughtfully found</title>
     <style>
-      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 640px; padding: 16px; }
-      li { border: 1px solid #ddd; border-radius: 8px; list-style: none; margin: 8px 0; padding: 12px; }
-      ul { padding: 0; }
-      input { font-size: 16px; padding: 8px; width: 100%; box-sizing: border-box; }
-      button { margin-left: 12px; padding: 6px 10px; }
+      :root {
+        color-scheme: light;
+        --paper: #f7f4ee;
+        --surface: #fffefa;
+        --ink: #24231f;
+        --muted: #716d65;
+        --line: #e5dfd4;
+        --rust: #b94f31;
+        --rust-dark: #913b25;
+        --soft-rust: #f5e8e1;
+        --green: #46664f;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family: var(--sans);
+        color: var(--ink);
+        background: var(--paper);
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; background: var(--paper); }
+      button, input { font: inherit; }
+      button { color: inherit; }
+      a { color: inherit; }
+      :focus-visible { outline: 3px solid #d27b5a; outline-offset: 3px; }
+
+      .page-shell { width: min(1180px, calc(100% - 64px)); margin: 0 auto; }
+      .masthead {
+        height: 74px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      .wordmark {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+      .wordmark-mark {
+        width: 11px;
+        height: 11px;
+        background: var(--rust);
+        transform: rotate(45deg);
+      }
+      .masthead-note { color: var(--muted); font-size: 12px; letter-spacing: .045em; }
+
+      .intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 52px;
+        align-items: end;
+        padding: 66px 0 42px;
+      }
+      .eyebrow, .section-kicker {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 17px;
+        color: var(--rust-dark);
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+      }
+      .eyebrow::before, .section-kicker::before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        background: var(--rust);
+      }
+      h1 {
+        max-width: 720px;
+        margin: 0;
+        font: 400 clamp(44px, 6vw, 72px)/.99 var(--serif);
+        letter-spacing: -.055em;
+      }
+      .intro-aside {
+        padding: 0 0 4px 19px;
+        border-left: 1px solid #d9cfc1;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.65;
+      }
+      .intro-aside p { margin: 0; }
+      .intro-aside strong { color: var(--ink); font-weight: 650; }
+
+      .search-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 20px 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .search-box {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        width: min(530px, 100%);
+        min-height: 48px;
+        padding: 0 15px;
+        background: var(--surface);
+        border: 1px solid #ddd6ca;
+        transition: border-color .18s ease, box-shadow .18s ease;
+      }
+      .search-box:focus-within { border-color: var(--rust); box-shadow: 0 0 0 3px rgb(185 79 49 / 10%); }
+      .search-icon { width: 17px; height: 17px; color: var(--muted); flex: 0 0 auto; }
+      .search-box input {
+        width: 100%;
+        min-width: 0;
+        padding: 12px 0;
+        border: 0;
+        outline: 0;
+        color: var(--ink);
+        background: transparent;
+        font-size: 14px;
+      }
+      .search-box input::placeholder { color: #817c72; opacity: 1; }
+      .search-meta { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+      .search-meta strong { color: var(--ink); font-size: 15px; font-weight: 700; }
+
+      .notice {
+        min-height: 0;
+        margin: 0;
+        color: var(--green);
+        font-size: 13px;
+      }
+      .notice:not(:empty) { padding: 12px 15px; margin-top: 16px; border-left: 2px solid currentColor; background: #edf1eb; }
+      .notice[data-kind="error"] { color: #8d3525; background: #f8ebe6; }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 48px;
+        align-items: start;
+        padding: 40px 0 80px;
+      }
+      .section-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--line);
+      }
+      .section-heading h2 {
+        margin: 0;
+        font: 400 30px/1.1 var(--serif);
+        letter-spacing: -.035em;
+      }
+      .section-kicker { margin-bottom: 12px; font-size: 10px; }
+      .section-count { color: var(--muted); font-size: 12px; }
+      .job-list, .saved-list { list-style: none; margin: 0; padding: 0; }
+      .job-item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 20px;
+        align-items: center;
+        padding: 23px 4px 23px 0;
+        border-bottom: 1px solid var(--line);
+        animation: arrive .35s both;
+      }
+      .job-item:nth-child(2) { animation-delay: 30ms; }
+      .job-item:nth-child(3) { animation-delay: 60ms; }
+      .job-item:nth-child(4) { animation-delay: 90ms; }
+      .job-item:nth-child(5) { animation-delay: 120ms; }
+      .job-item:nth-child(6) { animation-delay: 150ms; }
+      .job-item:nth-child(n+7) { animation-delay: 180ms; }
+      @keyframes arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+      .job-title {
+        margin: 0 0 7px;
+        font-size: 17px;
+        font-weight: 670;
+        letter-spacing: -.025em;
+      }
+      .job-company { margin: 0; color: var(--muted); font-size: 13px; }
+      .job-details { display: flex; flex-wrap: wrap; gap: 8px 17px; margin-top: 14px; color: #514e47; font-size: 12px; }
+      .job-detail { display: inline-flex; align-items: center; gap: 6px; }
+      .detail-dot { width: 4px; height: 4px; border-radius: 50%; background: #b5aa99; }
+      .job-action {
+        min-width: 83px;
+        padding: 9px 13px;
+        border: 1px solid var(--rust);
+        border-radius: 2px;
+        background: transparent;
+        color: var(--rust-dark);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 700;
+        transition: color .16s ease, background .16s ease, transform .16s ease;
+      }
+      .job-action:hover:not(:disabled) { transform: translateY(-1px); background: var(--rust); color: white; }
+      .job-action:disabled { border-color: #d7d0c5; color: #676259; cursor: default; }
+      .job-action.is-saved { border-color: #d7d0c5; background: #f0ede7; }
+      .empty-state {
+        padding: 35px 18px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); font: 400 21px/1.2 var(--serif); }
+      .saved-panel {
+        position: sticky;
+        top: 24px;
+        padding: 23px 22px 18px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .saved-panel .section-heading { padding-bottom: 14px; }
+      .saved-panel .section-heading h2 { font-size: 26px; }
+      .saved-panel .section-kicker { margin-bottom: 9px; }
+      .saved-item { padding: 17px 0; border-bottom: 1px solid var(--line); }
+      .saved-item:last-child { border-bottom: 0; }
+      .saved-title { margin: 0 0 4px; font-size: 14px; font-weight: 660; line-height: 1.4; }
+      .saved-company { margin: 0; color: var(--muted); font-size: 12px; }
+      .saved-meta { margin: 9px 0 10px; color: #514e47; font-size: 11px; }
+      .remove-button {
+        padding: 3px 0;
+        border: 0;
+        background: none;
+        color: var(--rust-dark);
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: underline;
+        text-decoration-color: #d6a18f;
+        text-underline-offset: 3px;
+      }
+      .remove-button:hover { color: #712d1c; }
+      .saved-empty { padding: 22px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+      .saved-empty strong { display: block; margin-bottom: 5px; color: var(--ink); font: 400 19px/1.2 var(--serif); }
+      .footer-note { padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.55; }
+
+      @media (max-width: 760px) {
+        .page-shell { width: min(100% - 40px, 600px); }
+        .intro { grid-template-columns: 1fr; gap: 22px; padding: 48px 0 32px; }
+        .intro-aside { max-width: 420px; }
+        .workspace { grid-template-columns: 1fr; gap: 32px; padding-top: 34px; }
+        .saved-panel { position: static; }
+      }
+      @media (max-width: 480px) {
+        .page-shell { width: calc(100% - 32px); }
+        .masthead { height: 62px; }
+        .masthead-note { max-width: 130px; text-align: right; line-height: 1.4; }
+        .intro { padding-top: 39px; }
+        h1 { font-size: clamp(42px, 13vw, 58px); }
+        .search-row { align-items: flex-start; flex-direction: column; gap: 12px; }
+        .search-box { width: 100%; }
+        .workspace { padding-bottom: 48px; }
+        .job-item { gap: 10px; padding: 20px 0; }
+        .job-title { font-size: 15px; }
+        .job-details { gap: 7px 12px; font-size: 11px; }
+        .job-action { min-width: 72px; padding: 9px 10px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
     </style>
   </head>
   <body>
-    <h1>Jobs</h1>
-    <input id="search" placeholder="Search by title, company or place" />
-    <ul id="jobs"></ul>
-    <h2>Saved jobs</h2>
-    <ul id="saved-jobs"></ul>
+    <header class="page-shell masthead">
+      <a class="wordmark" href="/" aria-label="First Light home">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>First Light</span>
+      </a>
+      <span class="masthead-note">A little closer to what’s next</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Early careers, with intention</p>
+          <h1 id="page-title">Good work begins somewhere.</h1>
+        </div>
+        <div class="intro-aside">
+          <p><strong>A thoughtful first step.</strong><br />Find internships with room to learn, contribute, and figure out what you’re capable of.</p>
+        </div>
+      </section>
+
+      <section class="search-row" aria-label="Find an opportunity">
+        <label class="search-box" for="search">
+          <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"></circle>
+            <path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+          </svg>
+          <input id="search" type="search" autocomplete="off" placeholder="Search role, company, or location" />
+        </label>
+        <p class="search-meta"><strong id="result-count">—</strong> opportunities</p>
+      </section>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+      <div class="workspace">
+        <section aria-labelledby="jobs-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">A place to begin</p>
+              <h2 id="jobs-heading">Open opportunities</h2>
+            </div>
+            <span class="section-count" id="jobs-caption">Explore what’s out there</span>
+          </div>
+          <ul class="job-list" id="jobs" aria-live="polite" aria-busy="true">
+            <li class="empty-state">Finding opportunities…</li>
+          </ul>
+        </section>
+
+        <aside class="saved-panel" aria-labelledby="saved-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Keep close</p>
+              <h2 id="saved-heading">Saved jobs</h2>
+            </div>
+            <span class="section-count" id="saved-count">0 saved</span>
+          </div>
+          <ul class="saved-list" id="saved-jobs" aria-live="polite" aria-busy="true">
+            <li class="saved-empty">Loading your saved jobs…</li>
+          </ul>
+          <p class="footer-note">A short list for the roles you’d like to come back to.</p>
+        </aside>
+      </div>
+    </main>
     <script type="module" src="/app.js"></script>
   </body>
 </html>
