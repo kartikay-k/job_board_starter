@@ -22,15 +22,15 @@ npm test       # runs the tests in test/
 
 ## Saved jobs
 
-- Added Save buttons and a Saved jobs list with remove controls on the job page.
-- `POST /api/saved` saves a job, `GET /api/saved` lists saved job records, and
-  `DELETE /api/saved/:jobId` removes one. Saved job IDs are stored in
-  `saved-jobs.json` and persist across server restarts.
-- Run with Node 20 or newer: `npm start`, then open `http://localhost:3000`.
-  Run the tests with `npm test`.
-- Decision: store only job IDs in JSON, then load the current job details when
-  listing. This avoids copying job data and keeps saved entries aligned with
-  the jobs source file.
-- Next: add a confirmation or undo option for removing a saved job.
-- Tooling note: AI coding assistance was used to implement the API, interface,
-  tests, and this README update; the changes were reviewed and tested.
+We added Save buttons and a same-page saved-jobs list with remove controls.
+Saved job IDs are kept in `saved-jobs.json` through `POST /api/saved`,
+`GET /api/saved`, and `DELETE /api/saved/:jobId`.
+
+- **Run:** `npm start`, then open `http://localhost:3000` (Node 20+).
+- **Test:** `npm test`.
+- **Decision:** Store only job IDs, then look up job details when listing. This
+  avoids duplicating job data and keeps saved jobs aligned with `jobs.json`.
+- **Next:** Add an undo option after removing a saved job.
+
+AI coding assistance helped implement the feature, UI, tests, and this README
+update; the changes were reviewed and tested.
